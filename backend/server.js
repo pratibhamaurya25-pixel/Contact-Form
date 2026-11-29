@@ -1,3 +1,4 @@
+
 import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
@@ -9,23 +10,33 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors());
+// CORS configuration
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL,
+    credentials: true,
+  })
+);
 
+// Middleware
 app.use(express.json());
 
+// Contact routes
 app.use("/", contactRoutes);
 
-app.use(express.static("../frontend"));
+// MongoDB connection
+mongoose
+  .connect(process.env.MONGO_URL)
+  .then(() => {
+    console.log("MongoDB Connected");
+  })
+  .catch((error) => {
+    console.log("MongoDB is not connected:", error.message);
+  });
 
-mongoose.connect(process.env.MONGO_URL)
-.then(()=>{
-   console.log("MongoDB Connected");
+// Render PORT configuration
+const PORT = process.env.PORT || 5000;
 
-})
-.catch((error =>{
-    console.log("MongoDB is not connected.")
-}))
-
-app.listen(5000, ()=>{
-    console.log("Server is running on Port 5000.")
-})
+app.listen(PORT, () => {
+  console.log(`Server is running on Port ${PORT}`);
+});

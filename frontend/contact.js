@@ -1,12 +1,26 @@
 
+const API_URL = "https://contact-form-mf68.onrender.com";
+
 const contactList = document.getElementById("contactList");
 
-fetch("http://localhost:5000/submit-contacts")
-  .then((response) => response.json())
-  .then((contacts) => {
+async function loadContacts() {
+  try {
+    const response = await fetch(`${API_URL}/submit-contacts`);
+
+    if (!response.ok) {
+      throw new Error(`HTTP Error: ${response.status}`);
+    }
+
+    const contacts = await response.json();
+
+    contactList.innerHTML = "";
+
+    if (contacts.length === 0) {
+      contactList.innerHTML = "<p>No contacts found.</p>";
+      return;
+    }
 
     contacts.forEach((contact) => {
-
       const card = document.createElement("div");
 
       card.className = "contact-card";
@@ -31,13 +45,13 @@ fetch("http://localhost:5000/submit-contacts")
       contactList.appendChild(card);
     });
 
-  })
-  .catch((error) => {
-
+  } catch (error) {
     console.error("Error fetching contacts:", error);
 
     contactList.innerHTML = `
       <p>Unable to load contacts.</p>
     `;
-  });
+  }
+}
 
+loadContacts();
